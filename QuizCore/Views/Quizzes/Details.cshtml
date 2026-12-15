@@ -8,6 +8,11 @@
 
 <h4>Questions (@Model.Questions.Count)</h4>
 
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-controller="Questions" asp-action="Create" asp-route-quizId="@Model.Id" class="btn btn-success">Add question</a></p>
+}
+
 @if (!Model.Questions.Any())
 {
     <p>No questions yet.</p>
@@ -17,7 +22,20 @@ else
     <ol>
         @foreach (var q in Model.Questions)
         {
-            <li>@q.Text</li>
+            <li class="mb-3">
+                <strong>@q.Text</strong>
+
+                @* Only the admin can see the options and the correct answer *@
+                @if (User.IsInRole("Admin"))
+                {
+                    <div>A) @q.OptionA | B) @q.OptionB | C) @q.OptionC | D) @q.OptionD</div>
+                    <div class="text-success">Correct: @q.CorrectOption</div>
+                    <a asp-controller="Questions" asp-action="Edit" asp-route-id="@q.Id">Edit</a>
+             
+                    <span> | </span>
+                    <a asp-controller="Questions" asp-action="Delete" asp-route-id="@q.Id">Delete</a>
+                }
+            </li>
         }
     </ol>
 }
