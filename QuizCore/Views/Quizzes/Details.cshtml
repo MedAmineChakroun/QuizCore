@@ -31,7 +31,6 @@ else
                     <div>A) @q.OptionA | B) @q.OptionB | C) @q.OptionC | D) @q.OptionD</div>
                     <div class="text-success">Correct: @q.CorrectOption</div>
                     <a asp-controller="Questions" asp-action="Edit" asp-route-id="@q.Id">Edit</a>
-             
                     <span> | </span>
                     <a asp-controller="Questions" asp-action="Delete" asp-route-id="@q.Id">Delete</a>
                 }
