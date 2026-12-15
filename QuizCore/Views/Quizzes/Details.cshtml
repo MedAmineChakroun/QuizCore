@@ -1,0 +1,25 @@
+﻿@model QuizCore.Models.Quiz
+@{
+    ViewData["Title"] = "Quiz details";
+}
+
+<h1>@Model.Title</h1>
+<p>@Model.Description</p>
+
+<h4>Questions (@Model.Questions.Count)</h4>
+
+@if (!Model.Questions.Any())
+{
+    <p>No questions yet.</p>
+}
+else
+{
+    <ol>
+        @foreach (var q in Model.Questions)
+        {
+            <li>@q.Text</li>
+        }
+    </ol>
+}
+
+<a asp-action="Index">Back to list</a>
