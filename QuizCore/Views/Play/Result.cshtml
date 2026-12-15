@@ -1,0 +1,11 @@
+﻿@model QuizCore.Models.Attempt
+@{
+    ViewData["Title"] = "Result";
+}
+
+<h1>@Model.Quiz?.Title</h1>
+<h2>You got @Model.Score / @Model.Total</h2>
+
+<a asp-controller="Quizzes" asp-action="Index" class="btn btn-secondary">Back to quizzes</a>
+<a asp-controller="Play" asp-action="MyAttempts" class="btn btn-outline-secondary">My attempts</a>
+<a asp-controller="Play" asp-action="Start" asp-route-id="@Model.QuizId" class="btn btn-primary">Play again</a>

@@ -9,7 +9,10 @@
 {
     <p><a asp-action="Create" class="btn btn-success">Create new quiz</a></p>
 }
-
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-warning">@TempData["Error"]</div>
+}
 <table class="table">
     <thead>
         <tr>
@@ -28,6 +31,8 @@
                 <td>@item.Questions.Count</td>
                 <td>
                     <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    <span> | </span>
+                  
                     @if (User.IsInRole("Admin"))
                     {
                         <span> | </span>
@@ -35,6 +40,7 @@
                         <span> | </span>
                         <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
                     }
+                    <a asp-controller="Play" asp-action="Start" asp-route-id="@item.Id" class="btn btn-success btn-sm">Play</a>
                 </td>
             </tr>
         }

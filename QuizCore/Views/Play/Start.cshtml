@@ -1,0 +1,31 @@
+﻿@model QuizCore.Models.ViewModels.PlayViewModel
+@{
+    ViewData["Title"] = "Play " + Model.QuizTitle;
+}
+
+<h1>@Model.QuizTitle</h1>
+
+<form asp-action="Submit" method="post">
+    <input type="hidden" name="quizId" value="@Model.QuizId" />
+
+    @for (int i = 0; i < Model.Questions.Count; i++)
+    {
+        var q = Model.Questions[i];
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>@(i + 1). @q.Text</h5>
+                @foreach (var opt in new[] { ("A", q.OptionA), ("B", q.OptionB), ("C", q.OptionC), ("D", q.OptionD) })
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio"
+                               name="answers[@q.Id]" value="@opt.Item1"
+                               id="q@(q.Id)@opt.Item1" />
+                        <label class="form-check-label" for="q@(q.Id)@opt.Item1">@opt.Item2</label>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary">Submit answers</button>
+</form>
