@@ -13,12 +13,12 @@
 <div class="card text-bg-primary mb-4">
     <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <h1 class="mb-1">Ready to test yourself?</h1>
+            <h1 class="mb-1"><i class="fa-solid fa-flag-checkered" ></i> Ready to test yourself?</h1>
             <p class="mb-0">Pick a quiz and beat your best score.</p>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="badge text-bg-light fs-6 p-3">🎯 @playedCount / @Model.Count() played</span>
-            <span class="badge text-bg-light fs-6 p-3">🏆 @average.ToString("0")% average best</span>
+            <span class="badge text-bg-light fs-6 p-3"><i class="fa-solid fa-gamepad" style="color: rgb(18, 17, 18);"></i> @playedCount / @Model.Count() played</span>
+            <span class="badge text-bg-light fs-6 p-3"><i class="fa-solid fa-ranking-star" style="color: rgb(18, 17, 18);"></i> @average.ToString("0")% average best</span>
             @if (User.IsInRole("Admin"))
             {
                 <a asp-action="Create" class="btn btn-dark">+ Create new quiz</a>
@@ -76,7 +76,7 @@
 
                 <div class="card-footer">
                     <a asp-controller="Play" asp-action="Start" asp-route-id="@item.Id"
-                       class="btn btn-primary w-100">@(played ? "Play again" : "Play")</a>
+                       class="btn btn-primary w-100"><i class="fa-solid fa-gamepad" style="color: rgb(18, 17, 18);"></i> @(played ? "Play again" : "Play")</a>
 
                     @if (User.IsInRole("Admin"))
                     {

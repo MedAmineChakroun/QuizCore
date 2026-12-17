@@ -15,6 +15,17 @@ html {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
+/* bubbly titles and buttons */
+.navbar-brand, h1, h2, h3, .btn {
+    font-family: 'Chewy', cursive;
+    font-weight: 450 !important;
+}
+
+body {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url('../images/bg.png');
+    background-repeat: repeat;
+    background-attachment: fixed;
+}
 html {
   position: relative;
   min-height: 100%;

@@ -9,7 +9,9 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/QuizCore.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@100..900&family=Chewy&family=Darker+Grotesque:wght@300..900&display=swap" rel="stylesheet">
 </head>
 <body>
     <header>
@@ -21,7 +23,7 @@
         }
         <nav class="navbar navbar-expand-sm bg-dark mb-4" data-bs-theme="dark">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-lightbulb" style="color: rgb(240, 235, 235);"></i> QuizCore</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-lightbulb text-warning"></i> QuizCore</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -29,19 +31,50 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <div class="btn-group me-auto my-2 my-sm-0" role="group" aria-label="Main navigation">
                         <a class="btn @Selected(controller == "Quizzes")"
-                           asp-area="" asp-controller="Quizzes" asp-action="Index">Categories</a>
+                           asp-area="" asp-controller="Quizzes" asp-action="Index"><i class="fa-solid fa-earth-americas" style="color: rgb(18, 17, 18);"></i> Categories</a>
 
                         <a class="btn @Selected(controller == "Play" && action == "MyAttempts")"
-                           asp-area="" asp-controller="Play" asp-action="MyAttempts">My attempts</a>
+                           asp-area="" asp-controller="Play" asp-action="MyAttempts"><i class="fa-solid fa-clock-rotate-left" style="color: rgb(18, 17, 18);"></i> My attempts</a>
 
                         <a class="btn @Selected(controller == "Leaderboard")"
-                           asp-area="" asp-controller="Leaderboard" asp-action="Index">Leaderboard</a>
+                           asp-area="" asp-controller="Leaderboard" asp-action="Index"><i class="fa-solid fa-medal" style="color: rgb(18, 17, 18);"></i> Leaderboard</a>
+                        <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#challengeModal">
+                            <i class="fa-solid fa-stopwatch me-1"></i>Challenge
+                        </button>
                     </div>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
+    <div class="modal fade" id="challengeModal" tabindex="-1" aria-labelledby="challengeTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center overflow-hidden">
+                <div class="modal-header text-bg-warning justify-content-center">
+                    <h2 class="modal-title" id="challengeTitle">
+                        <i class="fa-solid fa-stopwatch me-2"></i>Timed Challenge
+                    </h2>
+                </div>
+
+                <div class="modal-body py-4">
+                    <span class="badge text-bg-dark fs-6 mb-3">Coming soon</span>
+                    <p class="fs-4 mb-4">60 seconds. Random questions. No time to think twice.</p>
+
+                    <div class="progress mb-2">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+                             style="width: 70%"></div>
+                    </div>
+                    <small>We're still winding up the clock...</small>
+                </div>
+
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-success btn-lg px-5" data-bs-dismiss="modal">
+                        Can't wait!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
