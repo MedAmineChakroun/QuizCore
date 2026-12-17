@@ -1,50 +1,93 @@
 ﻿@model IEnumerable<QuizCore.Models.Quiz>
 @{
     ViewData["Title"] = "Quizzes";
+    var best = (Dictionary<int, QuizCore.Models.Attempt>)ViewData["BestAttempts"]!;
+
+    var playedCount = Model.Count(q => best.ContainsKey(q.Id));
+    var average = best.Any() ? best.Values.Average(a => a.Score * 100.0 / a.Total) : 0;
+
+    string[] colors = { "primary", "info", "warning", "danger" ,"accent"};
+    var i = 0;
 }
 
-<h1>Quizzes</h1>
+<div class="card text-bg-primary mb-4">
+    <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h1 class="mb-1">Ready to test yourself?</h1>
+            <p class="mb-0">Pick a quiz and beat your best score.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge text-bg-light fs-6 p-3">🎯 @playedCount / @Model.Count() played</span>
+            <span class="badge text-bg-light fs-6 p-3">🏆 @average.ToString("0")% average best</span>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-dark">+ Create new quiz</a>
+            }
+        </div>
+    </div>
+</div>
 
-@if (User.IsInRole("Admin"))
-{
-    <p><a asp-action="Create" class="btn btn-success">Create new quiz</a></p>
-}
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-warning">@TempData["Error"]</div>
 }
-<table class="table">
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Description</th>
-            <th>Questions</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.Title</td>
-                <td>@item.Description</td>
-                <td>@item.Questions.Count</td>
-                <td>
-                    
-                  
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No quizzes yet.</div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+    @foreach (var item in Model)
+    {
+        var played = best.TryGetValue(item.Id, out var attempt);
+        var percent = played ? attempt!.Score * 100 / attempt.Total : 0;
+        var color = colors[i++ % colors.Length];
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-header text-bg-@color d-flex justify-content-between align-items-center">
+                    <span class="badge @(played ? "text-bg-light" : "text-bg-dark")">@(played ? "✓ Played" : "★ New")</span>
+                    <small>@item.Questions.Count @(item.Questions.Count == 1 ? "question" : "questions")</small>
+                </div>
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">@item.Title</h5>
+                    <p class="card-text">@item.Description</p>
+
+                    <div class="mt-auto">
+                        @if (played)
+                        {
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Best: <strong>@attempt!.Score / @attempt.Total</strong></span>
+                                <strong>@percent%</strong>
+                            </div>
+                            <div class="progress" role="progressbar" aria-label="Best score"
+                                 aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-success" style="width: @percent%"></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-body-secondary mb-0">Not played yet</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <a asp-controller="Play" asp-action="Start" asp-route-id="@item.Id"
+                       class="btn btn-primary w-100">@(played ? "Play again" : "Play")</a>
+
                     @if (User.IsInRole("Admin"))
                     {
-                        <a asp-action="Details" asp-route-id="@item.Id">Details</a>
-                        
-                        <span> | </span>
-                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                        <span> | </span>
-                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-                        <span> | </span>
+                        <div class="d-flex gap-2 mt-2">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-light btn-sm flex-fill">Details</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-info btn-sm flex-fill">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm flex-fill">Delete</a>
+                        </div>
                     }
-                    <a asp-controller="Play" asp-action="Start" asp-route-id="@item.Id" class="btn btn-success btn-sm">Play</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,18 +1,25 @@
 ﻿@model QuizCore.Models.ViewModels.LeaderboardViewModel
 @{
     ViewData["Title"] = "Leaderboard";
+
+    // gold, silver, bronze
+    string[] rowColors = { "#ffd43b", "#dee2e6", "#f4b183" };
 }
 
-<h1>Leaderboard</h1>
+<div class="card text-bg-accent text-center mb-4">
+    <div class="card-body py-4">
+        <h1 class="mb-0"><i class="fa-solid fa-trophy me-2"></i>Leaderboard</h1>
+    </div>
+</div>
 
 @if (!Model.Quizzes.Any())
 {
-    <p>No quizzes yet.</p>
+    <div class="alert alert-info">No quizzes yet.</div>
 }
 else
 {
-    <form asp-action="Index" method="get" class="mb-3" style="max-width:350px">
-        <select name="id" class="form-select" onchange="this.form.submit()">
+    <form asp-action="Index" method="get" class="mb-3 mx-auto" style="max-width:350px">
+        <select name="id" class="form-select" aria-label="Choose a quiz" onchange="this.form.submit()">
             @foreach (var q in Model.Quizzes)
             {
                 <option value="@q.Id" selected="@(q.Id == Model.QuizId)">@q.Title</option>
@@ -22,31 +29,49 @@ else
 
     @if (!Model.Rows.Any())
     {
-        <p>Nobody has played this quiz yet.</p>
+        <div class="alert alert-warning text-center">Nobody has played this quiz yet.</div>
     }
     else
     {
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Player</th>
-                    <th>Best score</th>
-                    <th>Attempts</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (int i = 0; i < Model.Rows.Count; i++)
-                {
-                    var r = Model.Rows[i];
-                    <tr>
-                        <td>@(i + 1)</td>
-                        <td>@r.UserName</td>
-                        <td>@r.BestScore / @r.Total</td>
-                        <td>@r.Attempts</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table align-middle text-center mb-0">
+                    <thead>
+                        <tr class="table-dark">
+                            <th>Rank</th>
+                            <th class="text-start">Player</th>
+                            <th>Best score</th>
+                            <th>Attempts</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Rows.Count; i++)
+                        {
+                            var r = Model.Rows[i];
+                            var style = i < 3 ? $"--bs-table-bg: {rowColors[i]}" : "";
+
+                            <tr style="@style">
+                                <td class="fw-bold fs-5">
+                                    @if (i < 3)
+                                    {
+                                        <i class="fa-solid fa-medal me-1"></i>
+                                    }
+                                    @(i + 1)
+                                </td>
+                                <td class="text-start">
+                                    @r.UserName
+                                    @if (r.UserName == User.Identity?.Name)
+                                    {
+                                        <span class="badge text-bg-dark ms-2">You</span>
+                                    }
+                                </td>
+                                <td class="fw-bold">@r.BestScore / @r.Total</td>
+                                <td>@r.Attempts</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     }
 }

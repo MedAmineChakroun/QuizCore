@@ -8,32 +8,35 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/QuizCore.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">QuizCore</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        @{
+            var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+            var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+            string Selected(bool isCurrent) => isCurrent ? "btn-primary active" : "btn-secondary";
+        }
+        <nav class="navbar navbar-expand-sm bg-dark mb-4" data-bs-theme="dark">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-lightbulb" style="color: rgb(240, 235, 235);"></i> QuizCore</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Quizzes" asp-action="Index">Categories</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Play" asp-action="MyAttempts">My attempts</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Leaderboard" asp-action="Index">Leaderboard</a>
-                            </li>
-                        }
-                    </ul>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <div class="btn-group me-auto my-2 my-sm-0" role="group" aria-label="Main navigation">
+                        <a class="btn @Selected(controller == "Quizzes")"
+                           asp-area="" asp-controller="Quizzes" asp-action="Index">Categories</a>
+
+                        <a class="btn @Selected(controller == "Play" && action == "MyAttempts")"
+                           asp-area="" asp-controller="Play" asp-action="MyAttempts">My attempts</a>
+
+                        <a class="btn @Selected(controller == "Leaderboard")"
+                           asp-area="" asp-controller="Leaderboard" asp-action="Index">Leaderboard</a>
+                    </div>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
@@ -47,7 +50,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - QuizCore Creator - MedAmine Chakroun
+            &copy; 2026 - QuizCore Made by - MedAmine Chakroun
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

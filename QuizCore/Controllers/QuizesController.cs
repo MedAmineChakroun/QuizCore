@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuizCore.Data;
 using QuizCore.Models;
-using QuizCore.Models;
+using System.Security.Claims;
 
 namespace QuizCore.Controllers;
 
@@ -18,12 +18,28 @@ public class QuizzesController : Controller
     }
 
     // READ: list all quizzes (LINQ: Include + OrderBy)
+    // READ: list all quizzes, with the current user's best attempt for each
     public async Task<IActionResult> Index()
     {
         var quizzes = await _context.Quizzes
             .Include(q => q.Questions)
             .OrderBy(q => q.Title)
             .ToListAsync();
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var myAttempts = await _context.Attempts
+            .Where(a => a.UserId == userId)
+            .ToListAsync();
+
+        // Best = highest percentage, since a quiz's question count can change
+        ViewData["BestAttempts"] = myAttempts
+            .GroupBy(a => a.QuizId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(a => (double)a.Score / a.Total)
+                      .ThenByDescending(a => a.DateTaken)
+                      .First());
 
         return View(quizzes);
     }

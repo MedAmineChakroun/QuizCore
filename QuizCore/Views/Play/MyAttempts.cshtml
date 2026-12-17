@@ -3,37 +3,134 @@
     ViewData["Title"] = "My attempts";
 }
 
-<h1>My attempts</h1>
+<h1 class="mb-4"><i class="fa-solid fa-clock-rotate-left me-2"></i>My attempts</h1>
 
 @if (!Model.Any())
 {
-    <p>You haven't played any quiz yet.</p>
-    <a asp-controller="Quizzes" asp-action="Index" class="btn btn-primary">Browse quizzes</a>
+    <div class="card text-bg-primary text-center">
+        <div class="card-body py-5">
+            <i class="fa-solid fa-gamepad fa-3x mb-3"></i>
+            <h3>You haven't played any quiz yet.</h3>
+            <a asp-controller="Quizzes" asp-action="Index" class="btn btn-dark btn-lg mt-3">Browse quizzes</a>
+        </div>
+    </div>
 }
 else
 {
-    <p>
-        Total attempts: <strong>@Model.Count</strong> |
-        Average score: <strong>@Model.Average(a => a.Score * 100.0 / a.Total).ToString("0")%</strong>
-    </p>
+    var average = Model.Average(a => a.Score * 100.0 / a.Total);
+    var best = Model.Max(a => a.Score * 100 / a.Total);
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Quiz</th>
-                <th>Score</th>
-                <th>Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var a in Model)
-            {
-                <tr>
-                    <td>@a.Quiz?.Title</td>
-                    <td>@a.Score / @a.Total</td>
-                    <td>@a.DateTaken.ToString("yyyy-MM-dd HH:mm")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="row row-cols-1 row-cols-md-3 g-3 mb-4 text-center">
+        <div class="col">
+            <div class="card text-bg-primary h-100">
+                <div class="card-body">
+                    <i class="fa-solid fa-list-check fa-2x mb-2"></i>
+                    <h2 class="mb-0">@Model.Count</h2>
+                    <div>Total attempts</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-bg-info h-100">
+                <div class="card-body">
+                    <i class="fa-solid fa-chart-line fa-2x mb-2"></i>
+                    <h2 class="mb-0">@average.ToString("0")%</h2>
+                    <div>Average score</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-bg-warning h-100">
+                <div class="card-body">
+                    <i class="fa-solid fa-trophy fa-2x mb-2"></i>
+                    <h2 class="mb-0">@best%</h2>
+                    <div>Best score</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label for="filter" class="form-label">Filter by quiz</label>
+            <select id="filter" class="form-select">
+                <option value="">All quizzes</option>
+                @foreach (var g in Model.GroupBy(a => a.QuizId).OrderBy(g => g.First().Quiz?.Title))
+                {
+                    <option value="@g.Key">@g.First().Quiz?.Title</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label for="sort" class="form-label">Order by</label>
+            <select id="sort" class="form-select">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="high">Highest score</option>
+                <option value="low">Lowest score</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr class="table-primary">
+                        <th>Quiz</th>
+                        <th>Score</th>
+                        <th class="w-25">Result</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="attempts">
+                    @foreach (var a in Model)
+                    {
+                        var percent = a.Score * 100 / a.Total;
+                        var color = percent >= 75 ? "success" : percent >= 50 ? "warning" : "danger";
+
+                        <tr data-quiz="@a.QuizId" data-score="@percent" data-date="@a.DateTaken.Ticks">
+                            <td class="fw-bold">@a.Quiz?.Title</td>
+                            <td><span class="badge text-bg-@color fs-6">@a.Score / @a.Total</span></td>
+                            <td>
+                                <div class="progress" role="progressbar" aria-label="Score"
+                                     aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress-bar bg-@color" style="width: @percent%"></div>
+                                </div>
+                            </td>
+                            <td><i class="fa-regular fa-calendar me-1"></i>@a.DateTaken.ToString("yyyy-MM-dd HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        const filter = document.getElementById('filter');
+        const sort = document.getElementById('sort');
+        const body = document.getElementById('attempts');
+
+        function update() {
+            const [key, direction] = {
+                newest: ['date', -1], oldest: ['date', 1],
+                high: ['score', -1], low: ['score', 1]
+            }[sort.value];
+
+            [...body.rows]
+                .sort((a, b) => (a.dataset[key] - b.dataset[key]) * direction)
+                .forEach(row => {
+                    row.classList.toggle('d-none', filter.value !== '' && row.dataset.quiz !== filter.value);
+                    body.appendChild(row);
+                });
+        }
+
+        if (body) {
+            filter.addEventListener('change', update);
+            sort.addEventListener('change', update);
+            update();
+        }
+    </script>
 }

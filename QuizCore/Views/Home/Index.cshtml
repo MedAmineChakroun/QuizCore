@@ -2,17 +2,24 @@
     ViewData["Title"] = "Home";
 }
 
-<div class="text-center mt-5">
-    <h1 class="display-4">Quiz Game</h1>
-    <p class="lead">Test your knowledge, track your history and climb the leaderboard.</p>
+<div class="card text-bg-primary text-center" style="min-height: 75vh;">
+    <div class="card-body d-flex flex-column justify-content-center py-5 px-3">
+        <h1 class="display-1 fw-bold">
+            <i class="fa-solid fa-lightbulb"></i>
+            QuizCore
+        </h1>
+        <p class="fs-2 mb-5">How much do you really know? Pick a quiz and find out.</p>
 
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <a asp-controller="Quizzes" asp-action="Index" class="btn btn-primary btn-lg">Play a quiz</a>
-    }
-    else
-    {
-        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary btn-lg">Login</a>
-        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-secondary btn-lg">Register</a>
-    }
+        <div class="d-flex flex-wrap justify-content-center gap-4 mb-5">
+            <a asp-controller="Quizzes" asp-action="Index" class="btn btn-dark btn-lg px-5 py-3 fs-2">
+                <i class="fa-solid fa-gamepad me-2"></i>
+                Play now
+            </a>
+            <a asp-controller="Leaderboard" asp-action="Index" class="btn btn-secondary btn-lg px-5 py-3 fs-2">
+                <i class="fa-solid fa-trophy me-2"></i>
+                Leaderboard
+            </a>
+        </div>
+
+    </div>
 </div>

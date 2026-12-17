@@ -6,7 +6,7 @@ using QuizCore.Models.ViewModels;
 
 namespace QuizCore.Controllers
 {
-    [Authorize]
+    
     public class LeaderboardController : Controller
     {
         private readonly ApplicationDbContext _context;
