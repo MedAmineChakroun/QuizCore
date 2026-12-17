@@ -2,6 +2,18 @@
 
 A quiz game built with ASP.NET Core MVC, Entity Framework Core and the Bootswatch Brite theme.
 
+## Screenshots
+
+### Home
+![Home page](3.jpg)
+
+### Quizzes
+![Quizzes page](1.jpg)
+
+### My attempts
+![My attempts page](2.jpg)
+
+
 ## Features
 
 - Register and log in
@@ -43,7 +55,7 @@ A quiz game built with ASP.NET Core MVC, Entity Framework Core and the Bootswatc
    dotnet run
    ```
 
-The database script contains quizzes and questions only. 
+The database script contains quizzes and questions only.
 
 ## Author
 
