@@ -43,7 +43,7 @@ A quiz game built with ASP.NET Core MVC, Entity Framework Core and the Bootswatc
    dotnet run
    ```
 
-The database script contains quizzes and questions only. It has no user accounts or attempts.
+The database script contains quizzes and questions only. 
 
 ## Author
 
