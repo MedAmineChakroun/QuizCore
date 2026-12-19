@@ -4,21 +4,24 @@
     var best = (Dictionary<int, QuizCore.Models.Attempt>)ViewData["BestAttempts"]!;
 
     var playedCount = Model.Count(q => best.ContainsKey(q.Id));
-    var average = best.Any() ? best.Values.Average(a => a.Score * 100.0 / a.Total) : 0;
 
-    string[] colors = { "primary", "info", "warning", "danger" ,"accent"};
+
+    string[] colors = { "success"};
     var i = 0;
 }
 
-<div class="card text-bg-primary mb-4">
+<div class="card text-bg-egg mb-4">
     <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h1 class="mb-1"><i class="fa-solid fa-flag-checkered" ></i> Ready to test yourself?</h1>
             <p class="mb-0">Pick a quiz and beat your best score.</p>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="badge text-bg-light fs-6 p-3"><i class="fa-solid fa-gamepad" style="color: rgb(18, 17, 18);"></i> @playedCount / @Model.Count() played</span>
-            <span class="badge text-bg-light fs-6 p-3"><i class="fa-solid fa-ranking-star" style="color: rgb(18, 17, 18);"></i> @average.ToString("0")% average best</span>
+            @if (!User.IsInRole("Admin"))
+            { 
+            <span class="badge text-bg-warning fs-6 p-3"><i class="fa-solid fa-gamepad" style="color: rgb(18, 17, 18);"></i> @playedCount / @Model.Count() played</span>
+
+            }
             @if (User.IsInRole("Admin"))
             {
                 <a asp-action="Create" class="btn btn-dark">+ Create new quiz</a>
@@ -52,7 +55,7 @@
                 </div>
 
                 <div class="card-body d-flex flex-column">
-                    <h5 class="card-title">@item.Title</h5>
+                    <h3 class="card-title">@item.Title</h3>
                     <p class="card-text">@item.Description</p>
 
                     <div class="mt-auto">

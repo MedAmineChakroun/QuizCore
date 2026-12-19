@@ -6,7 +6,6 @@ using QuizCore.Models.ViewModels;
 
 namespace QuizCore.Controllers
 {
-    
     public class LeaderboardController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -16,7 +15,7 @@ namespace QuizCore.Controllers
             _context = context;
         }
 
-        // Top 10 players of one quiz (best score per user)
+        // Top 10 players of one quiz (best final score per user)
         public async Task<IActionResult> Index(int? id)
         {
             var model = new LeaderboardViewModel();
@@ -27,7 +26,7 @@ namespace QuizCore.Controllers
             // no quiz chosen yet -> take the first one
             model.QuizId = id ?? model.Quizzes.First().Id;
 
-            // LINQ GroupBy: one row per user with their best score
+            // LINQ GroupBy: one row per user with their best scores
             var best = await _context.Attempts
                 .Where(a => a.QuizId == model.QuizId)
                 .GroupBy(a => a.UserId)
@@ -35,10 +34,12 @@ namespace QuizCore.Controllers
                 {
                     UserId = g.Key,
                     BestScore = g.Max(a => a.Score),
+                    FinalScore = g.Max(a => a.FinalScore),
                     Total = g.Max(a => a.Total),
                     Attempts = g.Count()
                 })
-                .OrderByDescending(x => x.BestScore)
+                .OrderByDescending(x => x.FinalScore)
+                .ThenByDescending(x => x.BestScore)
                 .Take(10)
                 .ToListAsync();
 
@@ -53,6 +54,7 @@ namespace QuizCore.Controllers
             {
                 UserName = names.GetValueOrDefault(x.UserId) ?? "Unknown",
                 BestScore = x.BestScore,
+                FinalScore = x.FinalScore,
                 Total = x.Total,
                 Attempts = x.Attempts
             }).ToList();

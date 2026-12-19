@@ -5,16 +5,29 @@
 
 <style>
     .btn-check:checked + .btn.answer {
-        background-color: var(--bs-primary);
+        background-color: var(--bs-success);
         transform: translate(2px, 2px);
     }
+
+    .btn.answer {
+        font-size: 1.2rem;
+        font-family: inherit;
+        font-weight: normal !important;
+    }
+
+        .btn.answer .badge {
+            font-size: 1rem;
+        }
 </style>
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <h2 class="mb-0">@Model.QuizTitle</h2>
-            <span id="counter" class="badge text-bg-warning fs-6"></span>
+            <div>
+                <span id="timer" class="badge text-bg-success fs-5 me-2"><i class="fa-solid fa-clock"></i> <span id="seconds">30</span>s</span>
+                <span id="counter" class="badge text-bg-warning fs-6"></span>
+            </div>
         </div>
 
         <div class="progress mb-4">
@@ -29,7 +42,8 @@
                 var q = Model.Questions[i];
 
                 <div class="card mb-4 question">
-                    <div class="card-header text-bg-info">Question @(i + 1)</div>
+                    <input type="hidden" class="seconds-left" name="secondsLeft[@q.Id]" value="0" />
+                    <div class="card-header text-bg-success">Question @(i + 1)</div>
                     <div class="card-body p-4">
                         <h4 class="mb-4">@q.Text</h4>
 
@@ -51,7 +65,6 @@
             }
 
             <div class="d-flex justify-content-between">
-                <button type="button" id="back" class="btn btn-secondary">← Back</button>
                 <button type="button" id="next" class="btn btn-primary">Next →</button>
                 <button type="submit" id="submit" class="btn btn-success">Submit answers</button>
             </div>
@@ -61,20 +74,33 @@
 
 @section Scripts {
     <script>
+        const LIMIT = 30;   // seconds per question
+
         const form = document.getElementById('quizForm');
         const questions = form.querySelectorAll('.question');
-        const back = document.getElementById('back');
         const next = document.getElementById('next');
         const submit = document.getElementById('submit');
+        const timer = document.getElementById('timer');
+        const secondsText = document.getElementById('seconds');
         let current = 0;
+        let startedAt = Date.now();
 
         const answered = () => questions[current].querySelector('input:checked') !== null;
         const isLast = () => current === questions.length - 1;
+        const secondsLeft = () => Math.max(0, LIMIT - Math.floor((Date.now() - startedAt) / 1000));
+
+        // timer on the page, color changes when time is running out
+        function updateTimer() {
+            const s = secondsLeft();
+            secondsText.textContent = s;
+            timer.className = 'badge fs-5 me-2 ' +
+                (s <= 5 ? 'text-bg-danger' : s <= 10 ? 'text-bg-warning' : 'text-bg-success');
+        }
+        setInterval(updateTimer, 250);
 
         function show() {
             questions.forEach((q, i) => q.classList.toggle('d-none', i !== current));
 
-            back.classList.toggle('invisible', current === 0);
             next.classList.toggle('d-none', isLast());
             submit.classList.toggle('d-none', !isLast());
 
@@ -85,9 +111,21 @@
             document.getElementById('bar').style.width = `${(current + 1) / questions.length * 100}%`;
         }
 
-        back.addEventListener('click', () => { current--; show(); });
-        next.addEventListener('click', () => { current++; show(); });
-        form.addEventListener('change', show);
+        // when an answer is picked, save the seconds left of this question
+        form.addEventListener('change', e => {
+            if (e.target.type === 'radio') {
+                questions[current].querySelector('.seconds-left').value = secondsLeft();
+            }
+            show();
+        });
+
+        // next question = new 30 seconds
+        next.addEventListener('click', () => {
+            current++;
+            startedAt = Date.now();
+            updateTimer();
+            show();
+        });
 
         // stops the Enter key from submitting the quiz early
         form.addEventListener('submit', e => {
@@ -95,5 +133,6 @@
         });
 
         show();
+        updateTimer();
     </script>
 }

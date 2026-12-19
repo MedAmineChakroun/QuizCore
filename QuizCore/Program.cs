@@ -14,8 +14,8 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
-    options.User.RequireUniqueEmail = true;        // needed because login finds the user by email
-    options.User.AllowedUserNameCharacters = "";   // allows spaces in the username
+    options.User.RequireUniqueEmail = true;       
+    options.User.AllowedUserNameCharacters = "";  
 })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
@@ -23,7 +23,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// NEW: create Admin role, admin user and sample quiz
+// NEW: create Admin role, admin user
 using (var scope = app.Services.CreateScope())
 {
     await DbSeeder.SeedAsync(scope.ServiceProvider);

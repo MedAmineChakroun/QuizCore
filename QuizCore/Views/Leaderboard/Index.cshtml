@@ -2,11 +2,11 @@
 @{
     ViewData["Title"] = "Leaderboard";
 
-    // gold, silver, bronze
-    string[] rowColors = { "#ffd43b", "#dee2e6", "#f4b183" };
+    // 1st = primary, 2nd = success
+    string[] rowColors = { "var(--bs-primary)", "var(--bs-success)" };
 }
 
-<div class="card text-bg-accent text-center mb-4">
+<div class="card text-bg-egg text-center mb-4">
     <div class="card-body py-4">
         <h1 class="mb-0"><i class="fa-solid fa-trophy me-2"></i>Leaderboard</h1>
     </div>
@@ -41,6 +41,7 @@ else
                             <th>Rank</th>
                             <th class="text-start">Player</th>
                             <th>Best score</th>
+                            <th>Correct answers</th>
                             <th>Attempts</th>
                         </tr>
                     </thead>
@@ -48,7 +49,7 @@ else
                         @for (int i = 0; i < Model.Rows.Count; i++)
                         {
                             var r = Model.Rows[i];
-                            var style = i < 3 ? $"--bs-table-bg: {rowColors[i]}" : "";
+                            var style = i < rowColors.Length ? $"--bs-table-bg: {rowColors[i]}" : "";
 
                             <tr style="@style">
                                 <td class="fw-bold fs-5">
@@ -58,15 +59,16 @@ else
                                     }
                                     @(i + 1)
                                 </td>
-                                <td class="text-start">
+                                <td class="text-start fw-bold">
                                     @r.UserName
                                     @if (r.UserName == User.Identity?.Name)
                                     {
                                         <span class="badge text-bg-dark ms-2">You</span>
                                     }
                                 </td>
+                                <td class="fw-bold">@r.FinalScore</td>
                                 <td class="fw-bold">@r.BestScore / @r.Total</td>
-                                <td>@r.Attempts</td>
+                                <td class="fw-bold">@r.Attempts</td>
                             </tr>
                         }
                     </tbody>

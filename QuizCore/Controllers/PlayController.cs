@@ -8,7 +8,7 @@ using QuizCore.Models.ViewModels;
 
 namespace QuizCore.Controllers
 {
-    [Authorize] // any logged-in user
+    [Authorize] 
     public class PlayController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -44,19 +44,40 @@ namespace QuizCore.Controllers
             return View(model);
         }
 
-        // Calculates the score and saves an Attempt
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Submit(int quizId, Dictionary<int, string> answers)
+        public async Task<IActionResult> Submit(int quizId,
+    Dictionary<int, string>? answers, Dictionary<int, string>? secondsLeft)
         {
+            answers ??= new();
+            secondsLeft ??= new();
+
             var questions = await _context.Questions
                 .Where(q => q.QuizId == quizId)
                 .ToListAsync();
             if (!questions.Any()) return NotFound();
+            int score = 0;
+            int finalScore = 0;
+            var attemptAnswers = new List<AttemptAnswer>();
 
-            // LINQ Count: answers that match CorrectOption
-            int score = questions.Count(q =>
-                answers.ContainsKey(q.Id) && answers[q.Id] == q.CorrectOption);
+            foreach (var q in questions)
+            {
+                answers.TryGetValue(q.Id, out var selected);
+                secondsLeft.TryGetValue(q.Id, out var seconds);
+
+                if (selected == q.CorrectOption)
+                {
+                    score++;
+                    finalScore += int.TryParse(seconds, out var s) ? s : 0;   // wrong = 0
+                }
+
+                attemptAnswers.Add(new AttemptAnswer
+                {
+                    QuestionId = q.Id,
+                    SelectedOption = selected,
+                    SecondsLeft = seconds
+                });
+            }
 
             var attempt = new Attempt
             {
@@ -64,15 +85,16 @@ namespace QuizCore.Controllers
                 UserId = User.FindFirstValue(ClaimTypes.NameIdentifier)!,
                 Score = score,
                 Total = questions.Count,
-                DateTaken = DateTime.Now
+                FinalScore = finalScore,
+                DateTaken = DateTime.Now,
+                Answers = attemptAnswers
             };
             _context.Attempts.Add(attempt);
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Result), new { id = attempt.Id });
         }
-
-        // Shows "You got 4 / 5" (only for the owner of the attempt)
+        // Shows the score and the right / wrong answers (only for the owner of the attempt)
         public async Task<IActionResult> Result(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -81,8 +103,15 @@ namespace QuizCore.Controllers
                 .FirstOrDefaultAsync(a => a.Id == id && a.UserId == userId);
             if (attempt == null) return NotFound();
 
+            // the answers come with the attempt, the questions are loaded here
+            var ids = attempt.Answers.Select(a => a.QuestionId).ToList();
+            ViewBag.Questions = await _context.Questions
+                .Where(q => ids.Contains(q.Id))
+                .ToDictionaryAsync(q => q.Id);
+
             return View(attempt);
         }
+
         // Lists the logged-in user's past attempts, newest first
         public async Task<IActionResult> MyAttempts()
         {

@@ -3,40 +3,119 @@
     ViewData["Title"] = "Quiz details";
 }
 
-<h1>@Model.Title</h1>
-<p>@Model.Description</p>
+<div class="container py-4">
 
-<h4>Questions (@Model.Questions.Count)</h4>
+    <!-- Quiz Header -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                    <span class="badge text-bg-warning mb-2">Quiz Details</span>
+                    <h1 class="mb-2">@Model.Title</h1>
+                    <p class="text-body-secondary mb-0">@Model.Description</p>
+                </div>
 
-@if (User.IsInRole("Admin"))
-{
-    <p><a asp-controller="Questions" asp-action="Create" asp-route-quizId="@Model.Id" class="btn btn-success">Add question</a></p>
-}
+                <div class="text-center border rounded p-3">
+                    <h3 class="mb-0">@Model.Questions.Count</h3>
+                    <small class="text-body-secondary">Questions</small>
+                </div>
+            </div>
+        </div>
+    </div>
 
-@if (!Model.Questions.Any())
-{
-    <p>No questions yet.</p>
-}
-else
-{
-    <ol>
+    <!-- Questions Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-start mt-4">
+            <a asp-action="Index" class="btn btn-danger">
+                <i class="fa-solid fa-arrow-left"></i> Back to quizzes
+            </a>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Questions"
+               asp-action="Create"
+               asp-route-quizId="@Model.Id"
+               class="btn btn-info">
+                <i class="fa-solid fa-plus"></i> Add question
+            </a>
+        }
+    </div>
+
+    @if (!Model.Questions.Any())
+    {
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fa-solid fa-circle-question fa-2x text-body-secondary mb-3"></i>
+                <h5>No questions yet</h5>
+                <p class="text-body-secondary mb-0">
+                    Add questions to this quiz to get started.
+                </p>
+            </div>
+        </div>
+    }
+    else
+    {
+        var number = 1;
+
         @foreach (var q in Model.Questions)
         {
-            <li class="mb-3">
-                <strong>@q.Text</strong>
+            <div class="card mb-3">
+                <div class="card-body p-3">
 
-                @* Only the admin can see the options and the correct answer *@
-                @if (User.IsInRole("Admin"))
-                {
-                    <div>A) @q.OptionA | B) @q.OptionB | C) @q.OptionC | D) @q.OptionD</div>
-                    <div class="text-success">Correct: @q.CorrectOption</div>
-                    <a asp-controller="Questions" asp-action="Edit" asp-route-id="@q.Id">Edit</a>
-                    <span> | </span>
-                    <a asp-controller="Questions" asp-action="Delete" asp-route-id="@q.Id">Delete</a>
-                }
-            </li>
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div class="d-flex gap-3">
+                            <span class="badge text-bg-warning align-self-start fs-6">
+                                @number
+                            </span>
+
+                            <div>
+                                <h5 class="mb-2">@q.Text</h5>
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <div class="text-body-secondary small mb-2">
+                                        <div>A) @q.OptionA</div>
+                                        <div>B) @q.OptionB</div>
+                                        <div>C) @q.OptionC</div>
+                                        <div>D) @q.OptionD</div>
+                                    </div>
+
+                                    <span class="badge text-bg-success">
+                                        <i class="fa-solid fa-check"></i>
+                                        Correct answer: @q.CorrectOption
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="d-flex gap-2 flex-shrink-0">
+                                <a asp-controller="Questions"
+                                   asp-action="Edit"
+                                   asp-route-id="@q.Id"
+                                   class="btn btn-outline-info btn-sm">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+
+                                <a asp-controller="Questions"
+                                   asp-action="Delete"
+                                   asp-route-id="@q.Id"
+                                   class="btn btn-outline-danger btn-sm">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+            </div>
+
+            number++;
         }
-    </ol>
-}
+    }
 
-<a asp-action="Index">Back to list</a>
+    
+
+</div>

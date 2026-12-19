@@ -1,11 +1,77 @@
 ﻿@model QuizCore.Models.Attempt
+@using QuizCore.Models
 @{
     ViewData["Title"] = "Result";
+    var questions = (Dictionary<int, Question>)ViewBag.Questions;
+
+    string Opt(Question q, string? letter) => letter switch
+    {
+        "A" => $"A. {q.OptionA}",
+        "B" => $"B. {q.OptionB}",
+        "C" => $"C. {q.OptionC}",
+        "D" => $"D. {q.OptionD}",
+        _ => "No answer"
+    };
 }
 
-<h1>@Model.Quiz?.Title</h1>
-<h2>You got @Model.Score / @Model.Total</h2>
+<style>
+    .result-card {
+        font-size: 1.25rem;
+    }
 
-<a asp-controller="Quizzes" asp-action="Index" class="btn btn-danger">Back to quizzes</a>
-<a asp-controller="Play" asp-action="MyAttempts" class="btn btn-outline-secondary">My attempts</a>
+        .result-card .question-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: .75rem;
+        }
+</style>
+
+<h1>@Model.Quiz?.Title</h1>
+
+<div class="card text-bg-egg text-center mb-4">
+    <div class="card-body py-4">
+        <div class="text-muted">Final score</div>
+        <h1 class="display-3 mb-2">@Model.FinalScore</h1>
+        <span class="badge text-bg-success fs-6">
+            <i class="fa-solid fa-check"></i> @Model.Score / @Model.Total correct
+        </span>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    @for (int i = 0; i < Model.Answers.Count; i++)
+    {
+        var a = Model.Answers[i];
+        if (!questions.TryGetValue(a.QuestionId, out var q)) { continue; }
+
+        bool isCorrect = a.SelectedOption == q.CorrectOption;
+        int points = isCorrect && int.TryParse(a.SecondsLeft, out var s) ? s : 0;
+
+        <div class="col-lg-6">
+            <div class="card result-card h-100">
+                <div class="card-header text-bg-@(isCorrect ? "success" : "danger") d-flex justify-content-between">
+                    <span>Question @(i + 1)</span>
+                    <span><i class="fa-solid @(isCorrect ? "fa-check" : "fa-xmark")"></i> +@points pts</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="question-title">@q.Text</div>
+
+                    <div>
+                        <strong>Your answer:</strong> @Opt(q, a.SelectedOption)
+                    </div>
+
+                    @if (!isCorrect)
+                    {
+                        <div class="mt-1">
+                            <strong>Correct answer:</strong> @Opt(q, q.CorrectOption)
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<a asp-controller="Quizzes" asp-action="Index" class="btn btn-light">Back to quizzes</a>
+<a asp-controller="Play" asp-action="MyAttempts" class="btn btn-success">My attempts</a>
 <a asp-controller="Play" asp-action="Start" asp-route-id="@Model.QuizId" class="btn btn-primary">Play again</a>

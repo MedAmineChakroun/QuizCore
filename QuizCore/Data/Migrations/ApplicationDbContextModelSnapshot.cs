@@ -224,7 +224,7 @@ namespace QuizCore.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("QuizGame.Models.Attempt", b =>
+            modelBuilder.Entity("QuizCore.Models.Attempt", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -234,6 +234,9 @@ namespace QuizCore.Data.Migrations
 
                     b.Property<DateTime>("DateTaken")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("FinalScore")
+                        .HasColumnType("int");
 
                     b.Property<int>("QuizId")
                         .HasColumnType("int");
@@ -257,7 +260,7 @@ namespace QuizCore.Data.Migrations
                     b.ToTable("Attempts");
                 });
 
-            modelBuilder.Entity("QuizGame.Models.Question", b =>
+            modelBuilder.Entity("QuizCore.Models.Question", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -299,7 +302,7 @@ namespace QuizCore.Data.Migrations
                     b.ToTable("Questions");
                 });
 
-            modelBuilder.Entity("QuizGame.Models.Quiz", b =>
+            modelBuilder.Entity("QuizCore.Models.Quiz", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -371,9 +374,9 @@ namespace QuizCore.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("QuizGame.Models.Attempt", b =>
+            modelBuilder.Entity("QuizCore.Models.Attempt", b =>
                 {
-                    b.HasOne("QuizGame.Models.Quiz", "Quiz")
+                    b.HasOne("QuizCore.Models.Quiz", "Quiz")
                         .WithMany()
                         .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -385,14 +388,46 @@ namespace QuizCore.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.OwnsMany("QuizCore.Models.AttemptAnswer", "Answers", b1 =>
+                        {
+                            b1.Property<int>("AttemptId")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            b1.Property<int>("QuestionId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("SecondsLeft")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("SelectedOption")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.HasKey("AttemptId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Attempts");
+
+                            b1
+                                .ToJson("Answers")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AttemptId");
+                        });
+
+                    b.Navigation("Answers");
+
                     b.Navigation("Quiz");
 
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("QuizGame.Models.Question", b =>
+            modelBuilder.Entity("QuizCore.Models.Question", b =>
                 {
-                    b.HasOne("QuizGame.Models.Quiz", "Quiz")
+                    b.HasOne("QuizCore.Models.Quiz", "Quiz")
                         .WithMany("Questions")
                         .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -401,7 +436,7 @@ namespace QuizCore.Data.Migrations
                     b.Navigation("Quiz");
                 });
 
-            modelBuilder.Entity("QuizGame.Models.Quiz", b =>
+            modelBuilder.Entity("QuizCore.Models.Quiz", b =>
                 {
                     b.Navigation("Questions");
                 });

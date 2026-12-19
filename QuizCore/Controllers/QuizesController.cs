@@ -7,7 +7,7 @@ using System.Security.Claims;
 
 namespace QuizCore.Controllers;
 
-[Authorize] // you must be logged in to see anything here
+
 public class QuizzesController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -17,8 +17,6 @@ public class QuizzesController : Controller
         _context = context;
     }
 
-    // READ: list all quizzes (LINQ: Include + OrderBy)
-    // READ: list all quizzes, with the current user's best attempt for each
     public async Task<IActionResult> Index()
     {
         var quizzes = await _context.Quizzes
@@ -44,7 +42,7 @@ public class QuizzesController : Controller
         return View(quizzes);
     }
 
-    // READ: one quiz with its questions (LINQ: FirstOrDefault)
+    [Authorize(Roles = "Admin")] 
     public async Task<IActionResult> Details(int id)
     {
         var quiz = await _context.Quizzes
